@@ -1,20 +1,27 @@
+`use strict`
+
 import * as THREE from 'three';
-// TODO: DEBUGG BALL (REMEMBER LIMITS ON TOP WALL)
-
-
+import * as MapGen from './Brick_map.ts';
 
 // TODO : *** BRICKS ***
+//	 TODO :: GENERATE BRICK MAP ARRAY of BRICK OBJECTS [brick_id,x,y,width,height, color,exposed,points,alive]
 
-//	 TODO :: MAKE A BRICK GEOMETRY 
-//	 TODO :: MAKE A MATERIAL THAT HAS DISTINCT EDGES ...
-//	 TODO :: MAKE A SERIES OF BRICKMESHSES according to brick map
 //	 TODO :: UPDATE BRICK MAP WITH UPDATE_BRICKS(map);
 //	 TODO :: PLAY 
 
 
+//	 TODO :: MAKE A BRICK GEOMETRY 
+//	 TODO :: MAKE A MATERIAL THAT HAS DISTINCT EDGES ...
+//	 TODO :: MAKE A SERIES OF BRICKMESHSES according to brick map
+
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75,window.innerWidth /window.innerHeight ,0.1,1000);
 const render = new THREE.WebGLRenderer();
+
+const lvl = 1
+const brick_map = MapGen.Generate_map(lvl).map_lvl;
+const number_of_bricks =  MapGen.Generate_map(lvl).num_tot;
+
 
 
 const Game_box = {
@@ -23,16 +30,24 @@ const Game_box = {
 
 	left_wall : -5,
 	right_wall : 5,
+
 	top_wall :   5,
 	bottom_wall : -5,
+
 	color : 0x111111,
 	boundary_color : 0xCFFF04
 };
-const paddleStruct = {
+type pd = {
+	width : number;
+	height : number;
+	depth : number;
+	color : number;
+}
+const paddleStruct:pd = {
 	width : 1,
 	height : 0.2,
 	depth : 0,
-	color : 0xFFFFFF
+	color : 0xFFFFFF,
 }
 const ballStruct = {
 	radius : 0.2,
@@ -44,64 +59,15 @@ const space = {
       mright: 3.5
 };
 
-const brick1 = {
-	brick_width : 1,
-	brick_height : 1,
-	brick_color : 0x333333,
-	points :10
-
-}
 
 // _______________________________________________
 // |**** GENERATE MAP (ARRAY OF BRICK OBJECTS **** |
 // ----------------------------------------------- 
-
-
-const begin_bricks_y= 2;
-const begin_bricks_x =-3;
-
-const columns = 3;
-const rows = 5;
-function generate_map(rows,columns){
-	let brick_map = [];
-	let count =0;
-	let prev_x = begin_bricks_x;
-	let prev_y = begin_bricks_y;
-	for (let col=0; col < columns; col++){
-		for (let row=0; row < rows ; row++){
-			let brick = {
-				brick_id : "",
-				x : 0,
-				y : 0,
-				width : brick1.brick_width,
-				height: brick1.brick_height,
-				color : brick1.brick_color,
-				exposed : true,
-				points : brick1.points,
-				alive : true
-			};
-			brick.id = count
-			brick.x = prev_x + brick1.brick_width
-			brick.y = prev_y
-			
-
-			id +=1;
-			prev_x = brick.x
-		}
-		prev_y +=brick1.brick_height;
-	}
-	return {
-		map : brick_map,
-		num_of_bricks : count
-	}
-}
-
 // _______________________________________________
 // |**** 	GENERATE SCENE 		    **** |
 // ----------------------------------------------- 
 render.setSize(window.innerWidth/2,window.innerHeight/2);
 document.body.appendChild(render.domElement);
-console.log(window.innerWidth/2,window.innerHeight/2);
 
 
 const paddle_geometry = new THREE.BoxGeometry(paddleStruct.width,paddleStruct.height,paddleStruct.depth);
@@ -114,11 +80,28 @@ const ball = new THREE.Mesh(ball_geometry,ball_material);
 scene.add(paddle,ball);
 
 camera.position.z = 7
-const brick_geometry = new THREE.BoxGeometry()
 
+// _____________________________________
+// |**** GENERATE MAP 		  **** |
+// ------------------------------------_ 
+
+
+for (let i = 0 ; i <= number_of_bricks-1 ;i ++){
+	const brick_geometry = new THREE.BoxGeometry(1,0.5,0);
+	const brick_mesh = new THREE.MeshNormalMaterial ( { color : MapGen.brick1.color });
+	const brick = new THREE.Mesh(brick_geometry,brick_mesh);
+	brick.name= brick_map[i].id,
+	brick.position.x = brick_map[i].x
+	brick.position.y = brick_map[i].y
+	scene.add(brick)
 	
-let ballx = ball.position.x;
-let bally = ball.position.y;
+
+
+}
+
+
+
+
 // _____________________________________
 // |**** PADDLE MOVEMENT FUNCTION **** |
 // ------------------------------------_ 
@@ -139,8 +122,7 @@ let right_dir = {
 
 };
 
-function log_event_down(e){
-
+function log_event_down(e : KeyboardEvent):void{
 	if (e.keyCode === left_dir.code) 
 	{
 		left_dir.is_down = true;
@@ -225,7 +207,7 @@ window.addEventListener("keyup" , (e) => {log_event_up(e)});
 
 const paddle_pos_y = -3;
 const Paddle_step = 0.2; 
-const paddleLimitManager= (x,dir) => {
+const paddleLimitManager= (x : number , dir: number) => {	
 	let Allowed_to_move = true;
 	let left_limit = (x -paddleStruct.width/2 - Paddle_step < Game_box.left_wall);
 	let right_limit = (x + paddleStruct.width/2 + Paddle_step > Game_box.right_wall);
@@ -240,7 +222,7 @@ const paddleLimitManager= (x,dir) => {
 	return Allowed_to_move;
 }
 
-const paddleMove = (paddle_pos_x) => {
+const paddleMove = (paddle_pos_x : number) => {
 	let new_paddle_pos_x;
 	let dir = directionManager()
 	if (paddleLimitManager(paddle_pos_x,dir)){
@@ -254,7 +236,7 @@ const paddleMove = (paddle_pos_x) => {
 
 const update_paddle= () => {
 
-	paddle.position.y = paddle_pos_y;
+	paddle.position.y = paddle_pos_y ;
 	paddle.position.x =paddleMove(paddle.position.x);
 }
 
@@ -277,7 +259,7 @@ const reverse_velocity = (init_velocity) => {
 }
 
 // BRICK MAP = [ brick_id,x,y,width,height, color,exposed,points,alive]
-function remove_item_from_array(item_id , arr){
+function remove_item_from_array(item_id :number, arr ){
 	let idx = arr.findIndex( (obj, i=0) => {  
 			if (obj.id !== item_id) {
 				i+=1
@@ -293,24 +275,28 @@ function remove_item_from_array(item_id , arr){
 	return arr
 
 }
-function destroy_brick(brick,objects){
-	var obj = scene.getObjectByName(brick.id)
+function clear_brick(br_id,arr){
+	var obj = scene.getObjectByName(br_id)
 
 
-	let new_objects = remove_item_from_array(brick.name,objects);
+	let new_objects = remove_item_from_array(br_id,arr);
 	scene.remove(obj);
 	return new_objects
 }
 
+function destroy_brick(br){
+	br.alive = false
 
+
+}
 function tick(paddle_position_x , ball_position_x , ball_position_y , brick_map){
-	// PADDLE TICK and LOSE_GAME 
+	// PADDLE AND WALLS
 	if (ball_position_y <= paddle_pos_y + 2*Ball_step){
 		if ((ball_position_x <= paddle_position_x + paddleStruct.width/2) &&
 		    (ball_position_x >= paddle_position_x - paddleStruct.width/2) &&
-		   (ball_position_y >= paddle_pos_y - 2* paddleStruct.height) )
-		{	
+	  	    (ball_position_y >= paddle_pos_y -  paddleStruct.height/2))
 
+		{	
 			ball_position_y += Ball_step
 			console.log("paddleHIT")
 			currentVelocity.velocity_y =  Ball_step;
@@ -323,18 +309,13 @@ function tick(paddle_position_x , ball_position_x , ball_position_y , brick_map)
 			{	
 				currentVelocity.velocity_x = Ball_step;
 			}
-			
-			
 		}
-	
 		if (ball_position_y <= Game_box.bottom_wall) 
 		{
 			console.log("LOSE_GAME");
 			currentVelocity.velocity_y = 0;
-			error;
+			Game_end();
 		}
-
-	
 	}
 	if (ball_position_y >= Game_box.top_wall - 2*Ball_step)
 	{
@@ -352,20 +333,21 @@ function tick(paddle_position_x , ball_position_x , ball_position_y , brick_map)
 		console.log("LEFT");
 		currentVelocity.velocity_x = Ball_step
 	}
-		
-////k
-//	// BRICK HIT ??? HMMMMMM MAYBE RETHINK THE MAP ARRAY AND STUFS
-//	for (let i in brick_map){
-//		let brick = brick_map[i];
-//		if(brick[exposed_idx]){
-//			if (ball_y >= brick[y_idx]-Ball_step/2){
-//				if (( ball_x >= brick.x - brick.brick_width/2) && (ball_x <= brick.x + brick.brick_width/2)){
-//					currentVelocity.velocity_y = (-1)* currentVelocity.velocity_y;
-//					destroy_brick(brick.brick_id);
-//				}
-//			}
-//		}
-//	} 
+	// BRICK HIT
+	for (let i in brick_map){
+		let brick = brick_map[i];
+		if(brick.alive){
+
+			if ((ball_position_y >= brick.y-Ball_step) && (ball_position_y <= brick.y + Ball_step)) {
+				if (( ball_position_x >= brick.x - brick.width) && (ball_position_x <= brick.x + brick.width)){
+					currentVelocity.velocity_y = (-1) * currentVelocity.velocity_y;
+
+					destroy_brick(brick);
+
+				}
+			}
+		}
+	}
 	let new_ball_pos_x = ball_position_x + currentVelocity.velocity_x;
 	let new_ball_pos_y = ball_position_y + currentVelocity.velocity_y;
 	return {
@@ -380,20 +362,27 @@ const update_ball = () => {
  	ball.position.x = tick(paddle.position.x,ball.position.x,ball.position.y,brick_map ).ball_x
  	ball.position.y = tick(paddle.position.x,ball.position.x,ball.position.y,brick_map ).ball_y
 }
-	
+const update_bricks = (brick_map) =>{
+	for (let x in brick_map){
+		if (brick_map[x].alive ===false) {
+			brick_map = clear_brick(brick_map[x].id,brick_map)
+		}
 
+	}
+
+}
+	
 // ***********************************************************************
 // RUN THE LOOP
-let brick_map = {};
 function game_loop(){
 	update_paddle()
 	update_ball();
-	//update_bricks(brick_map);
+	update_bricks(brick_map);
 }
 	
 function animate() {
 
-	game_loop(ball.position.x,ball.position.y);
+	game_loop();
 	render.render(scene,camera);
 }
 

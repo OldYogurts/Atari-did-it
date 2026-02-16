@@ -1,5 +1,4 @@
-import typescriptLogo from './typescript.svg'
-import viteLogo from '/vite.svg'
+'use strict';
 import * as Sc from './schene.ts';
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
