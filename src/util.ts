@@ -14,12 +14,12 @@ export const Game_box = {
           color : 0x111111,
           boundary_color : 0xCFFF04
  };       
-type brick1 =  {
+type brick_type =  {
          color : string
          points : number
          armor : number
  }
- type br = {
+export  type br = {
          id : number
          x : number
          y : number
@@ -43,7 +43,7 @@ type pd = {
          color : number;
  }
 export const paddleStruct:pd = {
-        width : 3,
+        width : 1,
         height : 0.2,
         depth : 0,
         color : 0xFFFFFF,
@@ -56,4 +56,9 @@ export const paddleStruct:pd = {
  export const space = {
       mleft : -3.5,
       mright: 3.5
-};      
+}; 
+
+
+
+
+     

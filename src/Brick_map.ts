@@ -2,8 +2,7 @@
 import * as util from './util.ts'
 
 
-
-let brick_map : Array<br> = [];
+let brick_map : Array<util.br> = [];
 
 let brick_structure:Array<number> = [2,5,5,5,5,5,5,5,5,2]; /// IMPORTANT , always  APPEND a [1 , in the begining ;
 let total_bricks = (arr) => {
@@ -22,14 +21,14 @@ const addSpecialBrick= (lvl: number ):Array<number>  =>{
 
 }
 
-function get_map_from_lvl(lvl:number ) :Array<br>{
+function get_map_from_lvl(lvl:number ) :Array<util.br>{
 	brick_structure = addSpecialBrick(lvl);
 	const start_x = util.Game_box.left_wall
 	let id = 0;
 	for (let col=0 ; col <= brick_structure.length ; col++){
 		let start_y = util.Game_box.top_wall;
 		for (let br = 1; br <= brick_structure[col] ; br ++ ) {
-			let brick : br ={
+			let brick : util.br ={
 				id : 0,
 				x : 0,
 				y : 0,
@@ -61,7 +60,7 @@ function get_map_from_lvl(lvl:number ) :Array<br>{
 
 
 type Map = {
-	map_lvl : Array<br>
+	map_lvl : Array<util.br>
 	num_tot : number
 }
 export function Generate_map(lvl:number): Map {

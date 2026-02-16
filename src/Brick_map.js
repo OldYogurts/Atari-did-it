@@ -1,14 +1,9 @@
 'use strict';
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.brick1 = void 0;
 exports.Generate_map = Generate_map;
-exports.brick1 = {
-    color: 'red',
-    points: 10,
-    armor: 0
-};
+var util = require("./util.ts");
 var brick_map = [];
-var brick_structure = [5, 5, 5, 5]; /// IMPORTANT , always  APPEND a [1 , in the begining ;
+var brick_structure = [2, 5, 5, 5, 5, 5, 5, 5, 5, 2]; /// IMPORTANT , always  APPEND a [1 , in the begining ;
 var total_bricks = function (arr) {
     var sum = 0;
     for (var i = 0; i < arr.length; i++) {
@@ -22,10 +17,10 @@ var addSpecialBrick = function (lvl) {
 };
 function get_map_from_lvl(lvl) {
     brick_structure = addSpecialBrick(lvl);
-    var start_x = -4;
+    var start_x = util.Game_box.left_wall;
     var id = 0;
     for (var col = 0; col <= brick_structure.length; col++) {
-        var start_y = 3;
+        var start_y = util.Game_box.top_wall;
         for (var br = 1; br <= brick_structure[col]; br++) {
             var brick = {
                 id: 0,
@@ -33,7 +28,7 @@ function get_map_from_lvl(lvl) {
                 y: 0,
                 width: 1,
                 height: 0.5,
-                type_brick: exports.brick1,
+                type_brick: util.brick1,
                 alive: true
             };
             brick.id = id;

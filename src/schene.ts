@@ -5,9 +5,7 @@ import * as MapGen from './Brick_map.ts';
 import * as util from './util.ts'
 // TODO : *** BRICKS ***
 
-	// TODO: MAKE Physics more precise
-	// TODO: CHANGE VELOCITY_X when BRICK STRIKE FROM LEFT OR RIGHT 
-	// TODO: 5 Distinct areas of paddle hit left , mid-left , mid , mid-right , right with vel 2,1,0,1,2
+	// TODO: MAKE edges/physics more precise
 
 //	 TODO :: MAKE A BRICK GEOMETRY 
 //	 TODO :: MAKE A MATERIAL THAT HAS DISTINCT EDGES ...
@@ -42,7 +40,7 @@ const ball_material = new THREE.MeshBasicMaterial( { color : util.ballStruct.col
 const ball = new THREE.Mesh(ball_geometry,ball_material);
 scene.add(paddle,ball);
 
-camera.position.z = 7
+camera.position.z = 10
 
 // _____________________________________
 // |**** GENERATE MAP 		  **** |
@@ -57,9 +55,6 @@ for (let i = 0 ; i <= number_of_bricks;i ++){
 	brick.position.x = brick_map[i].x
 	brick.position.y = brick_map[i].y
 	scene.add(brick)
-	
-
-
 }
 
 
@@ -252,27 +247,71 @@ function destroy_brick(br){
 
 
 }
-function tick(paddle_position_x , ball_position_x , ball_position_y , brick_map){
-	// PADDLE AND WALLS
-	if (ball_position_y <= paddle_pos_y + 2*Ball_step){
+function paddle_manager(paddle_position_x , ball_position_x , ball_position_y ){
+		const fifth = util.paddleStruct.width/5;	
 		if ((ball_position_x <= paddle_position_x + util.paddleStruct.width/2) &&
 		    (ball_position_x >= paddle_position_x - util.paddleStruct.width/2) &&
 	  	    (ball_position_y >= paddle_pos_y -  util.paddleStruct.height/2))
-
 		{	
 			ball_position_y += Ball_step
-			console.log("paddleHIT")
 			currentVelocity.velocity_y =  Ball_step;
 		
-			if (ball_position_x <= paddle_position_x)
+			if ((ball_position_x <= paddle_position_x) && (ball_position_x <= paddle_position_x - 1.5 * fifth))
+			{
+				currentVelocity.velocity_x = -2*Ball_step;
+			}
+			if ((ball_position_x <= paddle_position_x + 0.5 * fifth) && (ball_position_x >= paddle_position_x - 0.5 * fifth))
+			{	
+				currentVelocity.velocity_x = 0;
+			}
+			if ((ball_position_x <= paddle_position_x - 0.5 * fifth) && (ball_position_x >= paddle_position_x -  1.5 * fifth))
 			{
 				currentVelocity.velocity_x = -Ball_step;
 			}
-			else
-			{	
+			if ((ball_position_x >= paddle_position_x) && (ball_position_x >= paddle_position_x + 1.5 * fifth))
+			{
+				currentVelocity.velocity_x = 2*Ball_step;
+			}
+			if ((ball_position_x >= paddle_position_x + 0.5 * fifth) && (ball_position_x <= paddle_position_x +  1.5 * fifth))
+			{
 				currentVelocity.velocity_x = Ball_step;
 			}
 		}
+}
+function brick_manager(br,ballx,bally){
+	if ((ballx >= br.x - 0.5*br.width) && (ballx <= br.x + 0.5*br.width))
+	{
+		if ((bally >= br.y - 2*Ball_step) && (bally <= br.y + 2*Ball_step))
+		{
+			if (currentVelocity.velocity_y >=0)
+			{
+				 currentVelocity.velocity_y = - Ball_step
+			}
+			else 
+			{
+				 currentVelocity.velocity_y = Ball_step
+			}
+			
+			if ((ballx >= br.x -0.5*br.width) && (ballx <= br.x))
+			{
+				currentVelocity.velocity_x = -Ball_step;
+			}
+			if ((ballx <= br.x +0.5*br.width) && (ballx > br.x))
+			{
+
+				currentVelocity.velocity_x = Ball_step;
+
+			}
+			destroy_brick(br);
+		}
+		
+	}
+
+}
+function tick(paddle_position_x , ball_position_x , ball_position_y , brick_map){
+	// PADDLE AND WALLS
+	if (ball_position_y <= paddle_pos_y + 2*Ball_step){
+		paddle_manager(paddle_position_x , ball_position_x , ball_position_y)
 		if (ball_position_y <= util.Game_box.bottom_wall) 
 		{
 			console.log("LOSE_GAME");
@@ -302,27 +341,12 @@ function tick(paddle_position_x , ball_position_x , ball_position_y , brick_map)
 		if(brick.alive){ brick_manager(brick,ball_position_x,ball_position_y)}
 	}
 		
-	console.log(currentVelocity.velocity_y);
 	let new_ball_pos_x = ball_position_x + currentVelocity.velocity_x;
 	let new_ball_pos_y = ball_position_y + currentVelocity.velocity_y;
 	return {
 		ball_x : new_ball_pos_x,
 		ball_y : new_ball_pos_y
 	}
-}
-
-function brick_manager(br,ballx,bally){
-		if ((ballx >= br.x - 0.5*br.width) && (ballx <= br.x + 0.5*br.width))
-		{
-			if ((bally >= br.y - 2*Ball_step) && (bally <= br.y + 2*Ball_step)) {
-
-					if (currentVelocity.velocity_y >=0) { currentVelocity.velocity_y = - Ball_step}
-					else { currentVelocity.velocity_y = Ball_step}
-
-					destroy_brick(br);
-			}
-		}
-
 }
 const update_ball = () => {
 	let mm = tick(paddle.position.x,ball.position.x,ball.position.y,brick_map )
@@ -338,7 +362,6 @@ const update_bricks = (brick_map) =>{
 	}
 
 }
-	
 // ***********************************************************************
 // RUN THE LOOP
 function game_loop(){
@@ -346,14 +369,11 @@ function game_loop(){
 	update_ball();
 	update_bricks(brick_map);
 }
-	
 function animate() {
 
 	game_loop();
 	render.render(scene,camera);
 }
-
-
 export function Play(){
 	render.setAnimationLoop(animate);
 
