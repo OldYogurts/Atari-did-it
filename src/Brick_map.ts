@@ -1,31 +1,11 @@
 'use strict'
+import * as util from './util.ts'
 
 
-
-type brick_type =  {
-	color : string
-	points : number
-	armor : number
-}
-type br = { 
-	id : number
-	x : number
-	y : number
-	width : number
-	height : number
-	type_brick : brick_type
-	alive : boolean
-}
-
-export let brick1 : brick_type = {
-	color : 'red',
-	points : 10,
-	armor : 0
-}
 
 let brick_map : Array<br> = [];
 
-let brick_structure:Array<number> = [5,5,5,5]; /// IMPORTANT , always  APPEND a [1 , in the begining ;
+let brick_structure:Array<number> = [2,5,5,5,5,5,5,5,5,2]; /// IMPORTANT , always  APPEND a [1 , in the begining ;
 let total_bricks = (arr) => {
 	let sum =0
 	for (let i =0 ;i < arr.length  ; i++){
@@ -44,10 +24,10 @@ const addSpecialBrick= (lvl: number ):Array<number>  =>{
 
 function get_map_from_lvl(lvl:number ) :Array<br>{
 	brick_structure = addSpecialBrick(lvl);
-	const start_x = -4 
+	const start_x = util.Game_box.left_wall
 	let id = 0;
 	for (let col=0 ; col <= brick_structure.length ; col++){
-		let start_y = 3;
+		let start_y = util.Game_box.top_wall;
 		for (let br = 1; br <= brick_structure[col] ; br ++ ) {
 			let brick : br ={
 				id : 0,
@@ -55,7 +35,7 @@ function get_map_from_lvl(lvl:number ) :Array<br>{
 				y : 0,
 				width : 1,
 				height : 0.5,
-				type_brick : brick1,
+				type_brick : util.brick1,
 				alive : true
 			}
 			brick.id = id;
